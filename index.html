@@ -1,497 +1,341 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Ridge Leadership & Appreciation Languages Quiz</title>
-    <style>
-        :root {
-            /* Derived school colors from VRMS Herons Logo (2).jpg */
-            --primary: #1c2b4e; /* Dark Navy Heron Blue */
-            --primary-light: #e7f1ff; /* Pale Navy Ice Blue for lighter borders/backgrounds */
-            --accent-orange: #f97316; /* Bright Heron Orange for accents, success, and fill */
-            
-            --text-main: #1c2b4e; /* Dark Heron Blue for main text */
-            --text-muted: #64748b;
-            --bg-main: #f1f5f9;
-            --bg-card: #ffffff;
-            --radius: 12px;
-            --transition: all 0.3s ease;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's Your Love Language? | VRMS Leadership</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #1F7A7A;
+    --teal-dark: #135757;
+    --teal-soft: #D5ECEA;
+    --coral: #E8735A;
+    --coral-soft: #FBE1DA;
+    --cream: #FBF8F2;
+    --ink: #1D2B2B;
+    --muted: #5E6E6E;
+    --line: #E3DED3;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Nunito", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--sans);
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; min-height: 100%; display: flex; flex-direction: column; }
+  header.top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 15px; font-weight: 600; }
+  header.top .brand { color: var(--teal-dark); }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 700; margin: 0; }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+  .screen { display: none; flex: 1; flex-direction: column; justify-content: center; }
+  .screen.active { display: flex; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+  /* START */
+  .start h1 { font-size: clamp(40px, 8vw, 68px); line-height: 1.02; color: var(--teal-dark); letter-spacing: -0.5px; }
+  .start .lede { font-size: 20px; color: var(--muted); max-width: 30em; margin: 18px 0 28px; }
+  .langs-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .langs-row span { background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 600; }
+  .fields { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 28px; }
+  .fields label { display: flex; flex-direction: column; font-size: 14px; font-weight: 700; color: var(--muted); gap: 6px; }
+  .fields input, .fields select { font: inherit; font-size: 18px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); min-width: 120px; }
+  .fields input { min-width: 220px; }
+  .btn { background: var(--teal); color: #fff; border: 0; border-radius: 12px; padding: 16px 30px; font-size: 20px; font-weight: 800; align-self: flex-start; transition: background .15s; }
+  .btn:hover { background: var(--teal-dark); }
+  .btn.ghost { background: transparent; color: var(--teal-dark); border: 2px solid var(--teal); }
+  .btn.ghost:hover { background: var(--teal-soft); }
+  .tip { font-size: 15px; color: var(--muted); margin-top: 18px; }
 
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding: 20px;
-        }
+  /* QUIZ */
+  .progress { display: flex; align-items: center; gap: 14px; margin-bottom: 34px; }
+  .bar { flex: 1; height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--coral); border-radius: 999px; transition: width .3s ease; }
+  .count { font-weight: 800; color: var(--muted); font-size: 15px; min-width: 56px; text-align: right; }
+  .prompt { font-family: var(--serif); font-size: clamp(24px, 4.5vw, 32px); color: var(--teal-dark); margin-bottom: 22px; }
+  .choices { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; }
+  .choice {
+    background: #fff; border: 2.5px solid var(--line); border-radius: 18px;
+    padding: 26px 22px; font-size: 21px; font-weight: 600; text-align: left; color: var(--ink);
+    min-height: 170px; display: flex; align-items: center;
+    transition: border-color .12s, transform .12s, background .12s;
+  }
+  .choice:hover { border-color: var(--teal); transform: translateY(-2px); }
+  .choice.picked { border-color: var(--coral); background: var(--coral-soft); }
+  .or { align-self: center; font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 20px; }
+  .quiz-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
+  .back { background: none; border: 0; color: var(--muted); font-size: 16px; font-weight: 700; padding: 8px 0; }
+  .back:disabled { visibility: hidden; }
+  .keys { font-size: 14px; color: var(--muted); }
+  .keys kbd { background: #fff; border: 1.5px solid var(--line); border-radius: 6px; padding: 1px 7px; font-family: inherit; font-weight: 800; }
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
+  /* RESULTS */
+  .result-hero { margin-bottom: 26px; }
+  .result-hero .who { color: var(--muted); font-weight: 700; font-size: 17px; }
+  .result-hero h1 { font-size: clamp(38px, 7.5vw, 62px); line-height: 1.05; color: var(--teal-dark); margin: 6px 0 12px; }
+  .result-hero .emoji { font-size: 56px; line-height: 1; }
+  .result-hero p { font-size: 20px; margin: 0; max-width: 32em; }
+  .show { background: var(--teal-soft); border-radius: 14px; padding: 16px 20px; margin: 18px 0 30px; font-size: 18px; }
+  .show b { color: var(--teal-dark); }
+  .chart h3 { font-size: 20px; margin-bottom: 14px; }
+  .row { display: grid; grid-template-columns: 190px 1fr 44px; align-items: center; gap: 12px; margin-bottom: 10px; font-weight: 700; font-size: 16px; }
+  .row .track { height: 22px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .row .fill { height: 100%; width: 0; background: var(--teal); border-radius: 999px; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+  .row.top .fill { background: var(--coral); }
+  .row .n { text-align: right; color: var(--muted); }
+  .second { margin: 20px 0 0; font-size: 17px; color: var(--muted); }
+  .second b { color: var(--ink); }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+  .all { margin-top: 36px; border-top: 2px solid var(--line); padding-top: 22px; }
+  .all h3 { font-size: 20px; margin-bottom: 12px; }
+  details { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 12px 16px; }
+  summary { font-weight: 800; cursor: pointer; }
+  details p { margin: 8px 0 2px; font-size: 16px; }
 
-        header {
-            text-align: left; /* Changed for left-aligned logo and text */
-            margin-bottom: 30px;
-            background-color: var(--primary); /* Solid derived navy background */
-            color: white;
-            padding: 40px 20px;
-            border-radius: var(--radius);
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-        }
-
-        /* New header alignment styles */
-        .header-content {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .school-logo {
-            width: 100px; /* or adjust as needed for optimal size */
-            height: auto;
-            /* No border-radius, keep the full image format */
-        }
-
-        .text-block {
-            flex-grow: 1;
-        }
-
-        header h1 {
-            font-size: 2.2rem;
-            margin-bottom: 10px;
-        }
-
-        header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
-
-        /* Navigation Tabs */
-        .tabs {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-
-        .tab-btn {
-            background-color: var(--bg-card);
-            border: 2px solid transparent;
-            padding: 12px 24px;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: var(--radius);
-            cursor: pointer;
-            color: var(--text-muted);
-            transition: var(--transition);
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-        }
-
-        .tab-btn:hover {
-            color: var(--accent-orange); /* Orange text on hover */
-            background-color: var(--primary-light); /* Pale blue background on hover */
-        }
-
-        .tab-btn.active {
-            background-color: var(--accent-orange); /* Vibrant orange for active tab background */
-            color: white;
-            box-shadow: 0 4px 10px rgba(249, 115, 22, 0.4);
-        }
-
-        /* Content Sections */
-        .content-section {
-            display: none;
-            background-color: var(--bg-card);
-            padding: 35px;
-            border-radius: var(--radius);
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            animation: fadeIn 0.4s ease;
-        }
-
-        .content-section.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h2 {
-            color: var(--primary); /* Use Primary Navy for headings */
-            margin-bottom: 20px;
-            font-size: 1.6rem;
-            border-bottom: 2px solid var(--bg-main);
-            padding-bottom: 10px;
-        }
-
-        p {
-            margin-bottom: 15px;
-            font-size: 1.05rem;
-        }
-
-        /* Lang Cards with derived spectrum borders */
-        .lang-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 20px;
-            margin-top: 25px;
-        }
-
-        .lang-card {
-            border-left: 5px solid; /* Solid border to be dynamically colored */
-            background: var(--bg-main);
-            padding: 20px;
-            border-radius: 0 var(--radius) var(--radius) 0;
-        }
-
-        .lang-card h3 {
-            margin-bottom: 5px;
-            color: var(--text-main);
-        }
-
-        /* Quiz Styling */
-        .quiz-container {
-            text-align: center;
-        }
-
-        .progress-container {
-            width: 100%;
-            background-color: var(--bg-main);
-            height: 10px;
-            border-radius: 5px;
-            margin-bottom: 30px;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background-color: var(--accent-orange); /* Use Orange for progress bar fill */
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-
-        .question-box {
-            margin-bottom: 30px;
-        }
-
-        .question-text {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 25px;
-            color: var(--text-main);
-        }
-
-        .options-list {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .option-btn {
-            background-color: var(--bg-main);
-            border: 2px solid transparent;
-            padding: 18px 25px;
-            border-radius: var(--radius);
-            cursor: pointer;
-            text-align: left;
-            font-size: 1.1rem;
-            color: var(--text-main);
-            transition: var(--transition);
-            font-weight: 500;
-        }
-
-        .option-btn:hover {
-            border-color: var(--accent-orange); /* Orange border on hover */
-            background-color: var(--primary-light); /* Pale blue bg on hover */
-            transform: translateX(5px);
-        }
-
-        /* Results Screen */
-        .results-box {
-            text-align: center;
-        }
-
-        .result-bar-wrapper {
-            margin: 20px 0;
-            text-align: left;
-        }
-
-        .result-label {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .result-bar-bg {
-            background-color: var(--bg-main);
-            height: 20px;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .result-bar-fill {
-            height: 100%;
-            background-color: var(--accent-orange); /* Use Orange for results bar fill */
-            width: 0%;
-            transition: width 1s ease-out;
-        }
-
-        .action-btn {
-            background-color: var(--primary); /* Navy for action button */
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: var(--radius);
-            cursor: pointer;
-            margin-top: 25px;
-            transition: var(--transition);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        .action-btn:hover {
-            background-color: var(--accent-orange); /* Orange on action button hover */
-            transform: translateY(-2px);
-        }
-
-        @media (max-width: 600px) {
-            header h1 { font-size: 1.7rem; }
-            .header-content { flex-direction: column; text-align: center; } /* Stack logo on mobile */
-            .school-logo { width: 80px; } /* Slightly smaller logo on mobile */
-            .tabs { flex-direction: column; }
-            .tab-btn { width: 100%; text-align: center; }
-        }
-    </style>
+  @media (max-width: 600px) {
+    .choices { grid-template-columns: 1fr; }
+    .or { justify-self: center; }
+    .choice { min-height: 110px; font-size: 19px; }
+    .row { grid-template-columns: 120px 1fr 36px; font-size: 14px; }
+    .keys { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
 </head>
 <body>
+<div class="wrap">
+  <header class="top">
+    <span class="brand">VRMS Leadership</span>
+    <span>Fly Herons, Fly</span>
+  </header>
 
-<div class="container">
-    <header>
-        <div class="header-content">
-            <img src="VRMS Herons Logo (2).jpg" alt="View Ridge Herons Logo" class="school-logo">
-            <div class="text-block">
-                <h1>View Ridge Leadership 🌟</h1>
-                <p>Discovering Your Appreciation & Connection Language - View Ridge Herons</p>
-            </div>
-        </div>
-    </header>
+  <!-- START -->
+  <section class="screen start active" id="start">
+    <h1>What's your<br>love language?</h1>
+    <p class="lede">Everybody feels cared about in different ways. Answer 20 quick questions to find out what makes you feel appreciated by friends, family, and teammates.</p>
+    <div class="langs-row">
+      <span>💬 Words</span><span>⏰ Time</span><span>🎁 Gifts</span><span>🛠️ Acts of Service</span><span>🙌 Physical Touch</span>
+    </div>
+    <div class="fields">
+      <label>First name
+        <input id="name" type="text" maxlength="20" autocomplete="off" placeholder="Optional">
+      </label>
+      <label>Team
+        <select id="team">
+          <option value="">Pick one</option>
+          <option>A</option><option>B</option><option>C</option>
+          <option>D</option><option>E</option><option>F</option>
+        </select>
+      </label>
+    </div>
+    <button class="btn" id="go">Start the quiz</button>
+    <p class="tip">Some choices will be hard. Pick one anyway. Go with your gut, not what sounds "right."</p>
+  </section>
 
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('intro')">👋 Welcome</button>
-        <button class="tab-btn" onclick="switchTab('languages')">📚 The 5 Languages</button>
-        <button class="tab-btn" onclick="switchTab('quiz')">📝 Take The Quiz</button>
+  <!-- QUIZ -->
+  <section class="screen" id="quiz">
+    <div class="progress">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="count" id="count">1 / 20</span>
+    </div>
+    <div class="prompt">Which would make you feel more cared about?</div>
+    <div class="choices">
+      <button class="choice" id="c0"></button>
+      <span class="or">or</span>
+      <button class="choice" id="c1"></button>
+    </div>
+    <div class="quiz-foot">
+      <button class="back" id="back">Back</button>
+      <span class="keys">Keyboard: <kbd>1</kbd> or <kbd>2</kbd></span>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="results">
+    <div class="result-hero">
+      <div class="emoji" id="rEmoji"></div>
+      <div class="who" id="rWho"></div>
+      <h1 id="rName"></h1>
+      <p id="rFeel"></p>
+    </div>
+    <div class="show"><b>How to show it to someone like you:</b> <span id="rShow"></span></div>
+
+    <div class="chart">
+      <h3>Your full breakdown</h3>
+      <div id="rows"></div>
+      <p class="second" id="second"></p>
     </div>
 
-    <!-- INTRODUCTION TAB -->
-    <div id="intro" class="content-section active">
-        <h2>Welcome, Herons! 🚀</h2>
-        <p>Congratulations on making it to the last day of Middle School Leadership! You've spent the year learning how to guide others, plan events, and make our school a better place.</p>
-        <p>Before you head off to summer, we have one final leadership superpower to give you: <strong>Understanding how people feel valued.</strong></p>
-        <p>Great leaders don't treat everyone exactly the same. They learn what makes each individual teammate, friend, or classmate tick. Gary Chapman discovered that humans communicate care and value using 5 distinct "languages." If you don't know someone's language, your encouragement might get lost in translation!</p>
-        <p><strong>Your Goal Today:</strong> Flip through the languages on the next tab, and then jump into the interactive quiz to uncover your own primary appreciation profile!</p>
-        <button class="action-btn" onclick="switchTab('languages')">See the 5 Languages ➡️</button>
+    <div class="actions">
+      <button class="btn" id="again">Take it again</button>
     </div>
 
-    <!-- THE 5 LANGUAGES TAB with customized borders -->
-    <div id="languages" class="content-section">
-        <h2>The 5 Languages of Appreciation</h2>
-        <p>Think about how you like your friends, parents, or teammates to show they appreciate you. Which of these sounds most like what you prefer?</p>
-        
-        <div class="lang-grid">
-            <div class="lang-card" style="border-color: #1c2b4e;"> <!-- Navy derived -->
-                <h3>💬 Words of Affirmation (Shoutouts & Compliments)</h3>
-                <p>You feel most valued when people use kind words, direct compliments, or leave encouraging sticky notes or text messages. Hearing "You did a fantastic job leading that meeting!" fills your tank.</p>
-            </div>
-            <div class="lang-card" style="border-color: #b0d4f2;"> <!-- Light Blue derived -->
-                <h3>⏰ Quality Time (Undivided Attention)</h3>
-                <p>You feel closest to people when they put their phones completely away, look you in the eye, and just hang out or work alongside you without distractions.</p>
-            </div>
-            <div class="lang-card" style="border-color: #f97316;"> <!-- Orange derived -->
-                <h3>🎁 Receiving Gifts (Thoughtful Tokens)</h3>
-                <p>It's not about expensive things! You love visual symbols that prove someone was thinking of you when you weren't around—like a friend bringing your favorite candy or sharing a funny sticker.</p>
-            </div>
-            <div class="lang-card" style="border-color: #c47129;"> <!-- Warm derived color from Rust and Orange -->
-                <h3>🤝 Acts of Service (Pitching In)</h3>
-                <p>For you, actions speak much louder than words. You feel incredibly respected and cared for when someone proactively helps you clean up a mess, carries something heavy, or helps you study.</p>
-            </div>
-            <div class="lang-card" style="border-color: #134e6f;"> <!-- Cool derived color from Navy/Water Heron environment -->
-                <h3>🤗 Physical Touch (High-Fives & Team Energy)</h3>
-                <p>In a team dynamic, this is all about positive physical connection. A solid high-five after a win, a fist-bump in the hallway, or a reassuring pat on the back keeps you feeling connected.</p>
-            </div>
-        </div>
-
-        <button class="action-btn" onclick="switchTab('quiz')">Start Your Quiz! ➡️</button>
+    <div class="all">
+      <h3>All five love languages</h3>
+      <div id="allLangs"></div>
     </div>
-
-    <!-- QUIZ TAB -->
-    <div id="quiz" class="content-section">
-        <div id="quiz-ui" class="quiz-container">
-            <div class="progress-container">
-                <div id="progress-bar" class="progress-bar"></div>
-            </div>
-            <div class="question-box">
-                <div id="question-number" style="font-weight: bold; color: var(--primary); margin-bottom: 5px;">Question 1 of 15</div>
-                <div id="question-text" class="question-text">Loading question...</div>
-                <div id="options-list" class="options-list">
-                    <!-- Dynamic buttons go here -->
-                </div>
-            </div>
-        </div>
-
-        <!-- RESULTS UI (HIDDEN BY DEFAULT) -->
-        <div id="results-ui" class="results-box" style="display: none;">
-            <h2>🎉 Your Appreciation Profile Results!</h2>
-            <p>Your results are tallied based on your preferred choices. Look below to see your dominant language blend!</p>
-            
-            <div id="results-bars"></div>
-            
-            <button class="action-btn" onclick="restartQuiz()">🔄 Retake Quiz</button>
-        </div>
-    </div>
+  </section>
 </div>
 
 <script>
-    // 15 Balanced Forced-Choice Pairs matching the Teen Framework
-    const quizData = [
-        { o1: "Someone asks me what I think and genuinely listens to my opinion.", t1: "A", o2: "Someone gives me a reassuring side-hug or walks next to me.", t2: "E" },
-        { o1: "Someone goes to my games, recitals, or school events to support me.", t1: "B", o2: "Someone helps me out by doing a chore or favor for me.", t2: "D" },
-        { o1: "Someone brings me a little treat or souvenir from a trip.", t1: "C", o2: "Someone watches a movie or just hangs out with me in free time.", t2: "B" },
-        { o1: "Someone sits down and helps me work through a tough school assignment.", t1: "D", o2: "Someone gives me an enthusiastic high-five or fist bump.", t2: "E" },
-        { o1: "Someone tells me out loud how proud they are of me.", t1: "A", o2: "Someone puts together a special snack or meal just for me.", t2: "D" },
-        { o1: "Someone surprises me with a cool birthday or holiday gift.", t1: "C", o2: "Someone steps in to reassure me when I fail or mess up.", t2: "A" },
-        { o1: "Someone gives me a friendly pat on the back when I do a good job.", t1: "E", o2: "Someone shows complete respect for my ideas and opinions.", t1: "A" },
-        { o1: "Someone makes plans to go grab food or shop with me one-on-one.", t1: "B", o2: "Someone willingly lets me borrow their favorite belongings or tools.", t2: "C" },
-        { o1: "Someone sits closely next to me and just chats with me.", t1: "B", o2: "Someone leaves me an encouraging note or unexpected sweet text.", t2: "A" },
-        { o1: "Someone jumps in to clean up a big mess so I don't have to do it alone.", t1: "D", o2: "Someone remembers my exact favorite candy and surprises me with it.", t2: "C" },
-        { o1: "Someone listens patiently to my problems without interrupting me.", t1: "A", o2: "Someone sits near me on the couch or at the lunch table.", t2: "E" },
-        { o1: "Someone asks tons of questions about a hobby I'm really passionate about.", t1: "B", o2: "Someone holds the door open or carries heavy items for me.", t2: "D" },
-        { o1: "Someone publicly notices my hard work and gives me a shoutout.", t1: "A", o2: "Someone gives me a small, meaningful gift 'just because.'", t2: "C" },
-        { o1: "Someone takes a break from their busy schedule just to hang out with me.", t1: "B", o2: "Someone playfully high-fives me or ruffles my hair.", t2: "E" },
-        { o1: "Someone gives me helpful space when I'm feeling upset or angry.", t1: "D", o2: "Someone wraps me in a big hug when I'm having a stressful day.", t2: "E" }
-    ];
+const LANGS = {
+  W: { name: "Words of Affirmation", emoji: "💬",
+       feel: "You feel cared about when people say it. Compliments, encouragement, a note, a \"you got this.\"",
+       show: "Say something specific. \"Your drawing is so detailed\" beats \"nice.\"" },
+  T: { name: "Quality Time", emoji: "⏰",
+       feel: "You feel cared about when someone gives you their full attention. No phones, no distractions.",
+       show: "Put your phone away. Sit with them. Ask a follow-up question." },
+  G: { name: "Gifts", emoji: "🎁",
+       feel: "You feel cared about when someone shows they were thinking about you. The thought matters more than the price.",
+       show: "Small counts. A saved snack, a doodle, a pencil when they forgot theirs." },
+  A: { name: "Acts of Service", emoji: "🛠️",
+       feel: "You feel cared about when someone helps you out. Actions speak louder than words for you.",
+       show: "Offer to help. Hold the door, share notes, help clean up." },
+  P: { name: "Physical Touch", emoji: "🙌",
+       feel: "You feel cared about through friendly, safe contact. High fives, fist bumps, a hug from family.",
+       show: "Keep it friendly and always ask first. A high five or fist bump goes a long way." }
+};
+const ORDER = ["W","T","G","A","P"];
 
-    let currentQuestionIndex = 0;
-    let scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
-    
-    const langNames = {
-        A: "💬 Words of Affirmation",
-        B: "⏰ Quality Time",
-        C: "🎁 Receiving Gifts",
-        D: "🤝 Acts of Service",
-        E: "🤗 Physical Touch"
-    };
+// Same 20 items as the paper version. Each language appears 8 times.
+const ITEMS = [
+ ["A friend tells me I did a great job on my project.","W","A friend sits with me at lunch and we talk the whole time.","T"],
+ ["Someone writes me a nice note.","W","Someone brings me my favorite snack.","G"],
+ ["A parent or guardian says they're proud of me.","W","A parent or guardian helps me get through a tough assignment.","A"],
+ ["A coach yells, \"Nice work out there!\"","W","A teammate gives me a high five after a big play.","P"],
+ ["A friend invites me to hang out this weekend.","T","A friend brings me a little souvenir from their trip.","G"],
+ ["Someone plays a game with me just because.","T","Someone does one of my chores so I can rest.","A"],
+ ["A family member goes on a walk with me.","T","A family member gives me a hug when I get home.","P"],
+ ["I get a birthday gift that shows someone really gets me.","G","Someone helps me set up and clean up for my party.","A"],
+ ["A friend saves me a piece of candy.","G","A friend gives me a fist bump when they see me.","P"],
+ ["Someone carries my stuff when my arms are full.","A","Someone gives me a side hug when I'm having a bad day.","P"],
+ ["A text from a friend that says \"you're awesome.\"","W","A friend who puts their phone away and gives me full attention.","T"],
+ ["Someone surprises me with a small gift.","G","Someone gives me a real, specific compliment.","W"],
+ ["A teacher helps me fix a mistake after class.","A","A teacher writes an encouraging comment on my work.","W"],
+ ["When I'm upset, a hug helps the most.","P","When I'm upset, kind words help the most.","W"],
+ ["A thoughtful card or present makes my day.","G","An afternoon hanging out with someone makes my day.","T"],
+ ["A friend sends me the notes when I'm absent.","A","A friend spends a whole afternoon doing something fun with me.","T"],
+ ["A handshake or high five makes me feel welcome.","P","Someone really listening to me makes me feel welcome.","T"],
+ ["My family makes my favorite meal.","A","My family gets me something I've been wanting.","G"],
+ ["A pat on the back after a game.","P","A small prize or trophy after a game.","G"],
+ ["Sitting next to someone during a movie.","P","Someone fixing something of mine that broke.","A"]
+];
 
-    function switchTab(tabId) {
-        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        
-        document.getElementById(tabId).classList.add('active');
-        
-        // Match active styling to navigation button clicked
-        const btnIndex = tabId === 'intro' ? 0 : tabId === 'languages' ? 1 : 2;
-        document.querySelectorAll('.tab-btn')[btnIndex].classList.add('active');
+const $ = id => document.getElementById(id);
+let questions = [], answers = [], idx = 0, locked = false;
 
-        if(tabId === 'quiz') {
-            loadQuestion();
-        }
-    }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-    function loadQuestion() {
-        if (currentQuestionIndex >= quizData.length) {
-            showResults();
-            return;
-        }
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
 
-        const q = quizData[currentQuestionIndex];
-        
-        // Update Progress Bar
-        const progressPercent = (currentQuestionIndex / quizData.length) * 100;
-        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
-        
-        document.getElementById('question-number').innerText = `Choice ${currentQuestionIndex + 1} of ${quizData.length}`;
-        document.getElementById('question-text').innerText = "Which statement fits you better?";
-        
-        const optionsList = document.getElementById('options-list');
-        optionsList.innerHTML = '';
+function build() {
+  // Shuffle question order and which side each option lands on,
+  // so neighbors see different screens and nobody can game the pattern.
+  questions = shuffle(ITEMS.map(([a, la, b, lb]) =>
+    Math.random() < 0.5 ? [{t: a, l: la}, {t: b, l: lb}] : [{t: b, l: lb}, {t: a, l: la}]
+  ));
+  answers = new Array(questions.length).fill(null);
+  idx = 0;
+}
 
-        // Build Dynamic Choice Buttons
-        const btn1 = document.createElement('button');
-        btn1.className = 'option-btn';
-        btn1.innerText = q.o1;
-        btn1.onclick = () => handleSelection(q.t1);
+function render() {
+  const q = questions[idx];
+  [0, 1].forEach(i => {
+    const el = $("c" + i);
+    el.textContent = q[i].t;
+    el.classList.toggle("picked", answers[idx] === i);
+  });
+  $("count").textContent = `${idx + 1} / ${questions.length}`;
+  $("barFill").style.width = `${(idx / questions.length) * 100}%`;
+  $("back").disabled = idx === 0;
+  $("c0").focus({ preventScroll: true });
+}
 
-        const btn2 = document.createElement('button');
-        btn2.className = 'option-btn';
-        btn2.innerText = q.o2;
-        btn2.onclick = () => handleSelection(q.t2);
+function pick(i) {
+  if (locked) return;
+  locked = true;
+  answers[idx] = i;
+  $("c" + i).classList.add("picked");
+  $("c" + (1 - i)).classList.remove("picked");
+  setTimeout(() => {
+    locked = false;
+    if (idx < questions.length - 1) { idx++; render(); }
+    else finish();
+  }, 260);
+}
 
-        optionsList.appendChild(btn1);
-        optionsList.appendChild(btn2);
-    }
+function finish() {
+  const score = { W: 0, T: 0, G: 0, A: 0, P: 0 };
+  answers.forEach((a, i) => score[questions[i][a].l]++);
+  const ranked = [...ORDER].sort((x, y) => score[y] - score[x]);
+  const topScore = score[ranked[0]];
+  const tops = ranked.filter(k => score[k] === topScore);
+  const main = LANGS[tops[0]];
 
-    function handleSelection(type) {
-        scores[type]++;
-        currentQuestionIndex++;
-        loadQuestion();
-    }
+  const name = $("name").value.trim();
+  const team = $("team").value;
+  let who = name ? `${name}, your top love language is` : "Your top love language is";
+  if (tops.length > 1) who = name ? `${name}, it's a tie! Your top love languages are` : "It's a tie! Your top love languages are";
+  $("rWho").textContent = who + (team ? ` (Team ${team})` : "");
 
-    function showResults() {
-        document.getElementById('quiz-ui').style.display = 'none';
-        const resultsUi = document.getElementById('results-ui');
-        resultsUi.style.display = 'block';
+  $("rEmoji").textContent = tops.map(k => LANGS[k].emoji).join(" ");
+  $("rName").textContent = tops.map(k => LANGS[k].name).join(" + ");
+  $("rFeel").textContent = tops.length > 1
+    ? "You feel cared about in more than one way, and that's totally normal. Read about both below."
+    : main.feel;
+  $("rShow").textContent = tops.map(k => LANGS[k].show).join(" ");
 
-        const resultsBarsContainer = document.getElementById('results-bars');
-        resultsBarsContainer.innerHTML = '';
+  $("rows").innerHTML = ranked.map(k => `
+    <div class="row ${tops.includes(k) ? "top" : ""}">
+      <span>${LANGS[k].emoji} ${LANGS[k].name}</span>
+      <div class="track"><div class="fill" data-w="${(score[k] / 8) * 100}"></div></div>
+      <span class="n">${score[k]}</span>
+    </div>`).join("");
 
-        // Find max points possible for a single category to create percentages
-        let maxScorePossible = 7; 
+  const next = ranked.find(k => !tops.includes(k));
+  $("second").innerHTML = tops.length === 1 && next
+    ? `Your #2 is <b>${LANGS[next].name}</b> with ${score[next]} out of 8.`
+    : "";
 
-        // Generate customized score bars using Orange for fill
-        for (const [key, value] of Object.entries(scores)) {
-            const percentage = Math.min((value / maxScorePossible) * 100, 100);
-            
-            const barWrapper = document.createElement('div');
-            barWrapper.className = 'result-bar-wrapper';
-            
-            barWrapper.innerHTML = `
-                <div class="result-label">
-                    <span>${langNames[key]}</span>
-                    <span>${value} pts</span>
-                </div>
-                <div class="result-bar-bg">
-                    <div class="result-bar-fill" style="width: 0%"></div>
-                </div>
-            `;
-            
-            resultsBarsContainer.appendChild(barWrapper);
-            
-            // Trigger animation frame expansion smoothly
-            setTimeout(() => {
-                barWrapper.querySelector('.result-bar-fill').style.width = `${percentage}%`;
-            }, 100);
-        }
-    }
+  $("allLangs").innerHTML = ORDER.map(k => `
+    <details>
+      <summary>${LANGS[k].emoji} ${LANGS[k].name}</summary>
+      <p>${LANGS[k].feel}</p>
+      <p><b>Show it to a friend:</b> ${LANGS[k].show}</p>
+    </details>`).join("");
 
-    function restartQuiz() {
-        currentQuestionIndex = 0;
-        scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
-        document.getElementById('results-ui').style.display = 'none';
-        document.getElementById('quiz-ui').style.display = 'block';
-        loadQuestion();
-    }
+  $("barFill").style.width = "100%";
+  show("results");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%");
+  }));
+}
+
+$("go").onclick = () => { build(); show("quiz"); render(); };
+$("c0").onclick = () => pick(0);
+$("c1").onclick = () => pick(1);
+$("back").onclick = () => { if (idx > 0) { idx--; render(); } };
+$("again").onclick = () => { build(); show("quiz"); render(); };
+
+document.addEventListener("keydown", e => {
+  if (!$("quiz").classList.contains("active")) return;
+  if (e.key === "1" || e.key === "ArrowLeft") pick(0);
+  if (e.key === "2" || e.key === "ArrowRight") pick(1);
+  if (e.key === "Backspace" && idx > 0) { e.preventDefault(); idx--; render(); }
+});
 </script>
-
 </body>
 </html>
