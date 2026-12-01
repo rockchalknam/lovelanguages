@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name It to Tame It Lab</title>
+<style>
+/* VOICE: upbeat, student-facing, short sentences, like a coach talking a 7th grader through it
+   IDEA: a brain "alarm panel" that you calm down one switch at a time
+   PICTURE: an amygdala alarm meter that drops as each of the 4 steps is completed
+   COLOUR and TYPE: teal dominant, coral alarm accent, warm off-white; Georgia headers, Calibri body
+   LAYOUT: one calm column, progress strip on top, one task per screen, big buttons */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7f0,#0f1d1f);--card:light-dark(#ffffff,#16292c);--ink:light-dark(#14282b,#eaf3f2);
+--soft:light-dark(#5a6e70,#a9bebd);--teal:light-dark(#0f7c7a,#3fc2bd);--tealbg:light-dark(#e3f3f1,#173c3d);
+--coral:light-dark(#e2553f,#ff7a63);--coralbg:light-dark(#fde9e4,#3d2220);--line:light-dark(#dfe7e5,#2a4245);--ok:light-dark(#1f7a3d,#5fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Calibri,Carlito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,46px)}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:20px}
+.top{background:var(--teal);color:#fff;padding:14px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top b{font-family:Georgia,serif;font-size:19px}.top span{opacity:.9;font-size:15px;margin-left:auto}
+.bar{height:8px;background:var(--tealbg)}.bar i{display:block;height:100%;background:var(--coral);width:0;transition:width .4s}
+main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);margin-bottom:18px}
+.lead{font-size:19px;color:var(--soft)}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 22px;border-radius:12px;border:2px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--teal)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{font:inherit;text-align:left;min-height:48px;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--teal)}.opt.sel{border-color:var(--teal);background:var(--tealbg)}
+.opt.right{border-color:var(--ok);background:var(--tealbg)}.opt.wrong{border-color:var(--coral);background:var(--coralbg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips .opt{min-height:44px;padding:8px 14px}
+.fam{margin-top:14px}.fam h3{font-size:17px;margin:0 0 4px;color:var(--soft);font-family:inherit}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--tealbg)}.fb.no{background:var(--coralbg)}
+input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}label{font-weight:700;display:block;margin:16px 0 6px}
+.scen{font-size:19px;border-left:5px solid var(--coral);padding:4px 0 4px 16px;margin:6px 0 4px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+.steps div{font-size:14px;text-align:center;padding:6px 2px;border-radius:8px;background:var(--tealbg);color:var(--soft);font-weight:700}
+.steps div.on{background:var(--coral);color:#fff}.steps div.done{background:var(--teal);color:#fff}
+.alarm{display:flex;align-items:center;gap:14px;margin:8px 0 2px}
+.alarm svg{flex:none;width:64px;height:64px}.meter{flex:1;height:14px;border-radius:9px;background:var(--tealbg);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--coral);transition:width .6s}
+.alarm small{color:var(--soft);font-size:14px;min-width:6em}
+.breathe{display:grid;place-items:center;height:220px}
+.ball{width:90px;height:90px;border-radius:50%;background:var(--teal);opacity:.85;display:grid;place-items:center;color:#fff;font-weight:700;transition:transform 4s ease-in-out}
+.ball.in{transform:scale(1.9)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero svg{width:100%;height:auto}
+.sum{white-space:pre-wrap;font-size:15px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:14px;max-height:340px;overflow:auto}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.steps div{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ball,.meter i,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><b>Name It to Tame It Lab</b><span id="who">Leadership · Mindfulness</span></div>
+<div class="bar"><i id="prog"></i></div>
+<main id="app"><div class="card"><h2>Loading the lab…</h2></div></main>
+<script>
+{
+const BRAIN=`<svg viewBox="0 -22 260 222" role="img" aria-label="Brain with the amygdala lit up like an alarm">
+<path d="M60 150c-34-4-50-34-38-62 4-30 30-50 58-50 14-22 52-28 74-12 26-8 56 6 66 30 28 8 38 40 22 62 4 22-16 40-40 38-14 16-44 18-60 6-20 12-56 10-82-12z" fill="var(--tealbg)" stroke="var(--teal)" stroke-width="4"/>
+<path d="M80 60c10 14 4 30-8 38M130 44c-6 18 6 30 22 30M190 70c-14 6-18 24-8 36M110 120c14-8 34-6 44 6M70 120c10 2 18-4 20-12" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<circle cx="140" cy="118" r="30" fill="var(--coral)" opacity=".18"/><circle cx="140" cy="118" r="18" fill="var(--coral)" opacity=".35"/>
+<ellipse cx="140" cy="118" rx="10" ry="7" fill="var(--coral)"/>
+<line x1="150" y1="114" x2="222" y2="160" stroke="var(--ink)" stroke-width="1.5"/><text x="168" y="186" font-size="15" fill="var(--ink)" font-family="Calibri,sans-serif" font-weight="700">amygdala</text>
+<text x="20" y="-6" font-size="13" fill="var(--soft)" font-family="Calibri,sans-serif">thinking brain (prefrontal cortex) up front</text></svg>`;
+const BELL=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="var(--coralbg)"/><path d="M20 40h24l-3-5V27a9 9 0 0 0-18 0v8z" fill="var(--coral)"/><circle cx="32" cy="45" r="3.5" fill="var(--coral)"/></svg>`;
+
+const QUIZ=[
+{q:"The amygdala is best described as your brain's…",o:["Alarm system. It spots danger and fires up fight, flight, or freeze.","Memory storage for facts like your locker combo.","Language center that picks the words you say.","Muscle control for walking and running."],a:0,why:"Your amygdala is a small almond-shaped part deep in your brain. It reacts FAST to anything that feels like a threat."},
+{q:"An “amygdala hijack” is when…",o:["You fall asleep in class.","Your emotional alarm takes over before your thinking brain catches up.","You remember a dream really clearly.","You think through every choice slowly."],a:1,why:"The alarm is faster than the thinking part of your brain (the prefrontal cortex). That's why we sometimes say or do things we don't mean."},
+{q:"Why does NAMING an emotion help?",o:["It makes the emotion go away forever.","It proves the emotion is wrong.","Putting a feeling into words helps calm the alarm so your thinking brain can get back in charge.","It doesn't help. It's just a nice idea."],a:2,why:"Brain scan studies show that labeling a feeling lowers amygdala activity. Name it, and you start to tame it."},
+{q:"From the culture video: people in different families and cultures show emotions differently. What's the best takeaway?",o:["There is one correct way to show emotions.","Different isn't wrong. Knowing this helps us read and respect each other.","Only some cultures have emotions.","You should copy how your friends show emotions."],a:1,why:"Understanding that people express feelings differently helps us communicate instead of misreading each other."}];
+
+const FAM={Angry:["annoyed","frustrated","mad","furious"],Scared:["nervous","worried","anxious","panicked"],Sad:["disappointed","hurt","left out","lonely"],Embarrassed:["awkward","self-conscious","humiliated","ashamed"]};
+const BODY=["Heart racing","Face feels hot","Stomach drops or knots","Fists or jaw clench","Eyes sting or tear up","Want to run or hide","Breathing gets fast","Freeze up, mind goes blank"];
+const TOOLS=[["Take 5 breathing","Trace your hand. Breathe in going up each finger, out going down."],["4-7-8 breathing","In for 4, hold for 7, out for 8."],["Shape breathing","Trace a square in the air: in, hold, out, hold."],["5-4-3-2-1 grounding","Name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste."],["Picture an observer","Imagine you're watching this happen to someone else. What would you tell them?"],["Future self","Ask: will this matter in a week? A year?"]];
+
+const SC=[
+{t:"Left out of the chat",s:"You see a screenshot of a group chat you weren't added to. Everyone is making plans for Saturday.",fam:"Sad",p:[["Send the group a message calling them fake.","That's the alarm talking. It feels good for 10 seconds and can wreck the friendship.",0],["Delete the app and decide you don't need them anyway.","Avoiding it doesn't tame the feeling. It just hides it until later.",0],["Wait until you're calm, then privately ask one friend: “Saw the plans. I felt kind of left out. Could I come?”","Tamed. You named the feeling, stayed calm, and gave the friendship a real chance.",1]]},
+{t:"Blanked in class",s:"Your teacher calls on you and your mind goes blank. Someone in the back laughs.",fam:"Embarrassed",p:[["Snap at the kid who laughed: “What's so funny?”","Now everyone is watching a bigger scene. The alarm just won.",0],["Put your head down for the rest of class.","Hiding feels safer, but you miss the lesson and the feeling sticks around.",0],["Breathe and say, “Can you come back to me?” If the laughing keeps happening, talk to the teacher after class.","Tamed. You bought yourself time and handled the laughing the smart way.",1]]},
+{t:"Partner did nothing",s:"The project is due tomorrow. Your partner hasn't done any of their part, and you've worked hard on yours.",fam:"Angry",p:[["Text them in ALL CAPS and tell everyone they're lazy.","That might feel fair, but it makes the problem bigger and doesn't get the work done.",0],["Do the whole thing yourself and stay mad about it.","The project gets done, but the feeling is still there and nothing gets fixed.",0],["Take a breath, then message them with a clear ask: “Can you finish slides 4–6 by 8 tonight?” If they don't answer, let the teacher know.","Tamed. Calm, specific, and you have a backup plan.",1]]},
+{t:"Bad call in the game",s:"Tie game, last play. The ref makes a call you think is totally wrong, and your team loses.",fam:"Angry",p:[["Yell at the ref and throw the ball.","Classic amygdala hijack. Now you might be benched next game.",0],["Say you're quitting the team.","A big decision made in a big emotion is usually one you regret.",0],["Breathe, shake hands, and later ask the coach what to work on.","Tamed. You kept your character when it was hard. Leaders do that.",1]]},
+{t:"Test panic",s:"It's 9 pm. You just remembered there's a big test tomorrow and you haven't studied.",fam:"Scared",p:[["Stay up until 2 am trying to cram everything.","Panic plans burn you out. Tired brains test worse.",0],["Give up: “I'm going to fail anyway.”","That's the alarm making the problem feel bigger than it is.",0],["Breathe, then make a 30-minute plan: review the study guide, get some sleep, and ask the teacher one question in the morning.","Tamed. Same move as ordering pizza for the potluck: calm down, then solve it.",1]]}];
+
+let S={name:"",step:0,quiz:{},qScore:0,sc:SC.map(()=>({body:[],word:"",int:0,tool:"",plan:-1,first:-1})),own:{sit:"",pause:"",name:"",back:"",plan:""}};
+try{const v=JSON.parse(localStorage.getItem("nittLab")||"null");if(v&&v.sc&&v.sc.length===SC.length)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem("nittLab",JSON.stringify(S))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=document.getElementById("app");
+// pages: 0 intro, 1..4 quiz, then each scenario has 4 sub-steps, then own, then summary
+const QN=QUIZ.length,SN=SC.length,TOTAL=1+QN+SN*4+2;
+let breathing=false;
+function go(n){S.step=Math.max(0,Math.min(TOTAL-1,n));save();render();window.scrollTo(0,0)}
+function alarm(level){return `<div class="alarm">${BELL}<div class="meter"><i style="width:${level}%"></i></div><small>Alarm: ${level>70?"LOUD":level>40?"rising":level>15?"calming":"tamed"}</small></div>`}
+function stepper(k){return `<div class="steps">${["1 Pause","2 Identify","3 Step back","4 Plan"].map((x,i)=>`<div class="${i<k?"done":i===k?"on":""}">${x}</div>`).join("")}</div>`}
+function nav(canNext,label){return `<div class="row"><button class="btn ghost" data-go="back">Back</button><button class="btn" data-go="next" ${canNext?"":"disabled"}>${label||"Next"}</button></div>`}
+
+function render(){
+ const st=S.step;document.getElementById("prog").style.width=(st/(TOTAL-1)*100)+"%";
+ document.getElementById("who").textContent=S.name?`Scientist: ${S.name}`:"Leadership · Mindfulness";
+ if(st===0){app.innerHTML=`<div class="card hero"><div><h1>Name It to Tame It Lab</h1><p class="lead">Your amygdala is your brain's alarm. Today you'll practice calming it down with 4 steps: <b>Pause, Identify, Step back, Plan.</b></p>
+ <label for="nm">First name and last initial</label><input type="text" id="nm" value="${esc(S.name)}" autocomplete="off" placeholder="Example: Jordan M.">
+ <div class="row"><button class="btn" data-go="next" id="start" ${S.name.trim()?"":"disabled"}>Start the lab</button></div>
+ <p class="note">About 15 minutes. Your progress saves on this laptop. At the end you'll copy your results into Google Classroom.</p></div><div>${BRAIN}</div></div>`;
+  const nm=document.getElementById("nm");nm.oninput=()=>{S.name=nm.value.slice(0,40);save();document.getElementById("start").disabled=!S.name.trim()};return}
+ if(st<=QN){const i=st-1,Q=QUIZ[i],pick=S.quiz[i];
+  app.innerHTML=`<div class="card"><p class="note">Part 1 · Brain check ${i+1} of ${QN}</p><h2>${esc(Q.q)}</h2><div class="opts">${Q.o.map((o,j)=>`<button class="opt ${pick===undefined?"":j===Q.a?"right":j===pick?"wrong":""}" data-q="${j}" ${pick!==undefined?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+  ${pick!==undefined?`<div class="fb ${pick===Q.a?"":"no"}"><b>${pick===Q.a?"Yes!":"Not quite. The right answer is highlighted."}</b> ${esc(Q.why)}</div>`:""}${nav(pick!==undefined)}</div>`;return}
+ const k=st-1-QN;
+ if(k<SN*4){const n=Math.floor(k/4),p=k%4,C=SC[n],R=S.sc[n];
+  let h=`<div class="card"><p class="note">Part 2 · Situation ${n+1} of ${SN}: ${esc(C.t)}</p><p class="scen">${esc(C.s)}</p>${stepper(p)}${alarm([90,65,35,10][p])}`;
+  if(p===0){h+=`<h3>Step 1: Pause. What would your body notice?</h3><p class="note">Pick at least one. No judging, just noticing.</p><div class="chips">${BODY.map(b=>`<button class="opt ${R.body.includes(b)?"sel":""}" data-body="${esc(b)}">${esc(b)}</button>`).join("")}</div>${nav(R.body.length>0)}`}
+  if(p===1){h+=`<h3>Step 2: Identify. Name the emotion as exactly as you can.</h3>${Object.keys(FAM).map(f=>`<div class="fam"><h3>${f} family</h3><div class="chips">${FAM[f].map(w=>`<button class="opt ${R.word===w?"sel":""}" data-word="${w}">${w}</button>`).join("")}</div></div>`).join("")}
+   <h3 style="margin-top:18px">How strong? 1 = a little, 5 = huge</h3><div class="chips">${[1,2,3,4,5].map(x=>`<button class="opt ${R.int===x?"sel":""}" data-int="${x}">${x}</button>`).join("")}</div>
+   ${R.word?`<div class="fb">“I'm feeling <b>${esc(R.word)}</b>.” ${FAM[C.fam].includes(R.word)?"Lots of people would name it that way too.":`Many people would land in the <b>${C.fam}</b> family here, but feelings can mix. Your name for it counts.`}</div>`:""}${nav(R.word&&R.int)}`}
+  if(p===2){h+=`<h3>Step 3: Step back. Breathe, then pick a tool.</h3><div class="breathe"><div class="ball" id="ball">${R.breathed?"Nice":"Ready"}</div></div><div class="row" style="justify-content:center;margin-top:0"><button class="btn ghost" id="br" ${breathing||R.breathed?"disabled":""}>${R.breathed?"Breaths done":"Take 2 slow breaths"}</button></div>
+   <p class="note" style="text-align:center">Do the breaths for real. The Next button unlocks after.</p><div class="opts">${TOOLS.map(t=>`<button class="opt ${R.tool===t[0]?"sel":""}" data-tool="${esc(t[0])}"><b>${esc(t[0])}</b><br><span class="note">${esc(t[1])}</span></button>`).join("")}</div>${nav(R.tool&&R.breathed,"Next")}`}
+  if(p===3){const order=[0,1,2].map(j=>(j+n)%3);
+   h+=`<h3>Step 4: Plan. Which reaction tames it?</h3><div class="opts">${order.map(j=>{const o=C.p[j];let c="";if(R.plan>=0){if(o[2])c="right";else if(j===R.plan)c="wrong"}return `<button class="opt ${c}" data-plan="${j}" ${R.plan>=0&&C.p[R.plan][2]?"disabled":""}>${esc(o[0])}</button>`}).join("")}</div>
+   ${R.plan>=0?`<div class="fb ${C.p[R.plan][2]?"":"no"}">${esc(C.p[R.plan][1])}${C.p[R.plan][2]?"":" Try another one."}</div>`:""}${nav(R.plan>=0&&C.p[R.plan][2],n===SN-1?"Next: your turn":"Next situation")}`}
+  app.innerHTML=h+"</div>";
+  if(p===2){const b=document.getElementById("br");
+   b.onclick=()=>{breathing=true;b.disabled=true;let c=0;const cyc=()=>{const bl=document.getElementById("ball");if(c>=4){breathing=false;R.breathed=true;save();render();return}const inh=c%2===0;if(bl){bl.classList.toggle("in",inh);bl.textContent=inh?"Breathe in":"Breathe out"}c++;setTimeout(cyc,4000)};cyc()}}
+  return}
+ if(st===TOTAL-2){const O=S.own,ok=O.sit.trim().length>9&&O.pause.trim()&&O.name.trim()&&O.back.trim()&&O.plan.trim().length>9;
+  app.innerHTML=`<div class="card"><p class="note">Part 3 · Your turn</p><h2>Use the 4 steps on a real or made-up situation</h2><p class="note">Pick something you're OK with Mr. Nguyen reading. It can be small, like losing a game or a sibling taking your charger.</p>
+  ${[["sit","The situation"],["pause","1 Pause: what would your body notice?"],["name","2 Identify: name the emotion (use an exact word)"],["back","3 Step back: which tool would you use?"],["plan","4 Plan: what would you do that you'd be proud of later?"]].map(([id,l])=>`<label for="o_${id}">${l}</label><textarea id="o_${id}" data-own="${id}">${esc(O[id])}</textarea>`).join("")}
+  ${nav(ok,"See my results")}</div>`;
+  app.querySelectorAll("[data-own]").forEach(t=>t.oninput=()=>{S.own[t.dataset.own]=t.value.slice(0,800);save();const O=S.own;app.querySelector('[data-go=next]').disabled=!(O.sit.trim().length>9&&O.pause.trim()&&O.name.trim()&&O.back.trim()&&O.plan.trim().length>9)});return}
+ // summary
+ const qs=QUIZ.filter((Q,i)=>S.quiz[i]===Q.a).length,first=S.sc.filter((r,i)=>r.first>=0&&SC[i].p[r.first][2]).length;
+ const txt=`NAME IT TO TAME IT LAB: ${S.name}\nBrain check: ${qs}/${QN}\nTamed on first try: ${first}/${SN}\n\n`+SC.map((c,i)=>{const r=S.sc[i];return `${i+1}. ${c.t}\n   Body: ${r.body.join(", ")}\n   Emotion: ${r.word} (${r.int}/5)\n   Tool: ${r.tool}`}).join("\n")+`\n\nMY OWN SITUATION\nSituation: ${S.own.sit}\nPause: ${S.own.pause}\nIdentify: ${S.own.name}\nStep back: ${S.own.back}\nPlan: ${S.own.plan}`;
+ app.innerHTML=`<div class="card"><h1>Lab complete, ${esc(S.name)}!</h1>${alarm(0)}<p class="lead">Brain check: <b>${qs}/${QN}</b> · Tamed on the first try: <b>${first}/${SN}</b></p>
+ <h3>Turn it in</h3><p>1. Press <b>Copy my results</b>.<br>2. Open today's assignment in Google Classroom.<br>3. Paste (Ctrl + V) and turn it in.</p>
+ <div class="row"><button class="btn" id="cp">Copy my results</button><button class="btn ghost" data-go="back">Back</button></div><p class="note" id="cpm"></p>
+ <div class="sum" id="sum">${esc(txt)}</div><p class="note">Copy button not working? Select all the text in the box above, copy it, and paste it.</p>
+ <div class="row"><button class="btn ghost" id="reset">Start over (clears everything)</button></div></div>`;
+ document.getElementById("cp").onclick=async()=>{const m=document.getElementById("cpm");try{await navigator.clipboard.writeText(txt);m.textContent="Copied! Now paste it into Google Classroom."}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("sum"));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent="Text is selected. Press Ctrl + C, then paste it into Google Classroom."}};
+ let armed=false;document.getElementById("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Tap again to really clear";return}try{localStorage.removeItem("nittLab")}catch(x){}location.reload()};
+}
+app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||t.disabled)return;const st=S.step,k=st-1-QN,n=Math.floor(k/4),R=S.sc[n];
+ if(t.dataset.go){go(st+(t.dataset.go==="next"?1:-1));return}
+ if(t.dataset.q!==undefined){const i=st-1;S.quiz[i]=+t.dataset.q;save();render();return}
+ if(t.dataset.body){const b=t.dataset.body;R.body=R.body.includes(b)?R.body.filter(x=>x!==b):R.body.concat(b)}
+ if(t.dataset.word)R.word=t.dataset.word;
+ if(t.dataset.int)R.int=+t.dataset.int;
+ if(t.dataset.tool)R.tool=t.dataset.tool;
+ if(t.dataset.plan!==undefined){R.plan=+t.dataset.plan;if(R.first<0)R.first=R.plan}
+ save();render()});
+render();
+}
+</script>
+</body>
+</html>
